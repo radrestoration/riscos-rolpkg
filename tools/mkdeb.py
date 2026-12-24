@@ -20,6 +20,11 @@ def main():
     pdir = os.path.join(here, '..', 'packages', name)
     control = open(os.path.join(pdir, 'control')).read().rstrip('\n')
     arch = [l.split(':', 1)[1].strip() for l in control.splitlines() if l.startswith('Architecture:')][0]
+    # ARCH=amd64: the same package built for another architecture (the
+    # control file says what the package was first made for; "all" stays)
+    if os.environ.get('ARCH') and arch != 'all':
+        control = control.replace('Architecture: ' + arch, 'Architecture: ' + os.environ['ARCH'], 1)
+        arch = os.environ['ARCH']
     with tempfile.TemporaryDirectory() as t:
         root = os.path.join(t, 'root')
         os.makedirs(os.path.join(root, 'DEBIAN'))

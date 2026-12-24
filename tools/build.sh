@@ -10,8 +10,10 @@
 # MODULES: for the kernel packages, the kernel's own modules as
 #   "make modules_install" staged them (INSTALL_MOD_PATH): the directory
 #   holding lib/modules/<release>. They go to /usr/lib/modules/<release>.
+# ARCH: build the package for this architecture (amd64) instead of the one
+#   its control file names (see mkdeb.py); ROOT is then that architecture's.
 # PACKAGE: riscos-rom, riscos-support, riscos-kernel-generic,
-#   riscos-kernel-pi, riscos-kernel-wdk2023 (BOOT: the Dev Kit image's EFI
+#   riscos-kernel-x86-64 (amd64), riscos-kernel-pi, riscos-kernel-wdk2023 (BOOT: the Dev Kit image's EFI
 #   partition), riscos-harddisc or riscos-print; VERSION: as in the README.
 #
 # Copyright (c) 2026 Andrew Youll. MIT licence (see LICENSE).
@@ -69,6 +71,10 @@ for spec in "$@"; do
       python3 "$mk" "$name" "$ver" "$pool" \
         "$BOOT/EFI/BOOT/BOOTAA64.EFI=/usr/lib/riscos/boot-generic/EFI/BOOT/BOOTAA64.EFI" \
         "$BOOT/dtb=/usr/lib/riscos/boot-generic/dtb" "${marg[@]}" ;;
+    riscos-kernel-x86-64)
+      modargs
+      python3 "$mk" "$name" "$ver" "$pool" \
+        "$BOOT/EFI/BOOT/BOOTX64.EFI=/usr/lib/riscos/boot-x86-64/EFI/BOOT/BOOTX64.EFI" "${marg[@]}" ;;
     riscos-kernel-wdk2023)
       modargs
       python3 "$mk" "$name" "$ver" "$pool" \

@@ -5,7 +5,7 @@
   index.py SITE [KEYID]
 
 SITE holds pool/*.deb (the last two versions of each package, so that an
-update can be rolled back). Writes SITE/dists/rol/main/binary-{arm64,all}/
+update can be rolled back). Writes SITE/dists/rol/main/binary-{arm64,amd64,all}/
 Packages(.xz) and SITE/dists/rol/{Release,InRelease,Release.gpg}, signed
 with KEYID (gpg; GNUPGHOME chooses the keyring). Also SITE/changes.txt,
 each package version's changes from CHANGELOG.md (tools/changes.py), which
@@ -13,7 +13,7 @@ Updates shows.
 """
 import hashlib, lzma, os, subprocess, sys, time
 
-SUITE, COMPONENT, ARCHES = 'rol', 'main', ('arm64', 'all')
+SUITE, COMPONENT, ARCHES = 'rol', 'main', ('arm64', 'amd64', 'all')
 
 def control(deb):
     return subprocess.run(['dpkg-deb', '-f', deb], check=True, capture_output=True, text=True).stdout.strip()
@@ -47,7 +47,7 @@ def main():
             files.append(('%s/binary-%s/%s' % (COMPONENT, a, name), data))
     rel = ['Origin: riscos-rolpkg', 'Label: RISC OS on Linux', 'Suite: %s' % SUITE, 'Codename: %s' % SUITE,
            'Date: ' + time.strftime('%a, %d %b %Y %H:%M:%S UTC', time.gmtime()),
-           'Architectures: arm64 all', 'Components: %s' % COMPONENT,
+           'Architectures: arm64 amd64 all', 'Components: %s' % COMPONENT,
            'Description: RISC OS on Linux: RISC OS, its Linux side and kernels']
     for field, fn in (('MD5Sum', hashlib.md5), ('SHA256', hashlib.sha256)):
         rel.append(field + ':')
